@@ -1,0 +1,70 @@
+# Application Configuration
+# This file contains all configuration values for the Schengen Visa RAG Chatbot
+
+# Application Settings
+app:
+  name: "Schengen Visa RAG Chatbot"
+  version: "1.0.0"
+  debug: false
+
+database:
+  user: "doadmin"
+  host: "schengenvisa-do-user-29480745-0.h.db.ondigitalocean.com"
+  port: 25060
+  database: "schengendb"
+  # postgresql://doadmin:show-password@schengenvisa-do-user-29480745-0.h.db.ondigitalocean.com:25060/defaultdb?sslmode=require
+
+vector:
+  chroma_db_path: "./chroma_db"
+  chunk_size: 800
+  chunk_overlap: 50  # CRITICAL: Was 200, causing 100+ chunks per paragraph!
+  collection_name: "schengen_visa_docs"
+  # Memory-efficient model: ~500MB RAM vs intfloat/e5-base-v2's 5GB RAM
+  # Embedding dimension: 384 (vs 768 for e5-base-v2)
+  # Change to intfloat/e5-base-v2 later
+  embedding_model_name: "sentence-transformers/all-MiniLM-L6-v2"
+  reranker_model_name: "BAAI/bge-reranker-v2-m3"
+  qdrant_url: "https://af7a843c-9396-48e5-9dea-fa7c7d7fe183.eu-west-1-0.aws.cloud.qdrant.io"
+  qdrant_port: 6333
+
+rag:
+  retrieval_top_k: 3
+  rerank_top_k: 3
+  initial_retrieval_k: 10
+
+llm:
+  model_name: "openai/gpt-oss-20b"
+  base_url: "https://api.groq.com/openai/v1"
+  temperature: 0.5
+  max_tokens: 512
+  enable_logprobs: false  # Set to false - not all models support logprobs
+  logprobs_top_k: 5
+
+confidence:
+  min_relevance_threshold: 0.7
+  retrieval_weight: 0.7  # Increased since logprobs disabled
+  llm_weight: 0.3  # Decreased since logprobs disabled (returns 0.5 neutral)
+  threshold: 0.5  # Lowered from 0.7 since LLM confidence is neutral
+
+clarification:
+  max_attempts: 2
+
+conversation:
+  storage_path: "./conversations"
+  storage_threshold: 50
+  retrieval_threshold: 20
+  enable_summarization: true
+
+auth:
+  jwt_secret: "your-secret-key-change-in-production-PLEASE"
+  jwt_algorithm: "HS256"
+  jwt_expiration_hours: 24
+
+api:
+  host: "0.0.0.0"
+  port: 8000
+  cors_origins: "*"
+
+logging:
+  level: "INFO"
+  format: "text"
